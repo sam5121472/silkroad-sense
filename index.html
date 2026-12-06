@@ -336,7 +336,7 @@ function render(r, mode){
 
 function setStatus(msg, err){ const s=$('status'); s.textContent=msg||''; s.className='status'+(err?' err':''); }
 function skeleton(){
-  $('out').hidden = false; $('orig').textContent=$('msg').value.trim(); $('mode').textContent='Analyzing…'; $('mode').className='mode';
+  $('out').hidden = false; $('orig').textContent=$('msg').value.trim(); $('mode').textContent='Analyzing… about 5-10 s'; $('mode').className='mode';
   const c=$('cards'); c.replaceChildren();
   for(let i=0;i<4;i++){ c.append(h('article',{class:'card'}, h('div',{class:'skeleton',style:'width:40%'}),h('div',{class:'skeleton'}),h('div',{class:'skeleton',style:'width:80%'}))); }
 }

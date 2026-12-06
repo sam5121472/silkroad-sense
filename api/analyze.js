@@ -27,15 +27,28 @@ const BASE = () => (process.env.LLM_BASE_URL || 'https://generativelanguage.goog
 const MODELS = () => [process.env.LLM_MODEL || 'gemini-flash-latest', 'gemini-2.5-flash'].filter((m, i, a) => a.indexOf(m) === i);
 
 async function chat(model, messages, signal){
-  const res = await fetch(BASE() + '/chat/completions', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.LLM_API_KEY },
-    body: JSON.stringify({ model, temperature: 0.2, messages }),
-    signal
-  });
-  if (!res.ok) { const t = await res.text().catch(() => ''); const e = new Error('LLM HTTP ' + res.status + ' ' + t.slice(0, 300)); e.status = res.status; throw e; }
-  const data = await res.json();
-  return data.choices[0].message.content;
+  // Speed: turn off the model's hidden "thinking" and ask for JSON directly.
+  // If the model rejects one of these options we retry without it.
+  const effort = process.env.LLM_REASONING === undefined ? 'none' : process.env.LLM_REASONING; // set LLM_REASONING= (empty) to disable
+  const variants = [
+    { reasoning_effort: effort || undefined, response_format: { type: 'json_object' } },
+    { response_format: { type: 'json_object' } },
+    {}
+  ];
+  let lastErr;
+  for (const extra of variants) {
+    const res = await fetch(BASE() + '/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.LLM_API_KEY },
+      body: JSON.stringify({ model, temperature: 0.2, max_tokens: 1800, messages, ...extra }),
+      signal
+    });
+    if (res.ok) { const data = await res.json(); return data.choices[0].message.content; }
+    const t = await res.text().catch(() => '');
+    lastErr = new Error('LLM HTTP ' + res.status + ' ' + t.slice(0, 300)); lastErr.status = res.status;
+    if (res.status !== 400) throw lastErr;   // only a 400 can mean "unsupported option": try the next variant
+  }
+  throw lastErr;
 }
 
 async function callLLM(text){
