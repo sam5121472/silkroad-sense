@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SilkRoad Sense</title>
+<meta name="description" content="Paste a Chinese business message. Get the translation, the hidden meaning, community evidence and a safe reply.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f1e7; --surface:#fffdf8; --ink:#1f1d33; --muted:#6a6577; --line:#e3dac8;
+  --accent:#c2402a; --accent-ink:#ffffff; --gold:#a97c1f; --jade:#1f7a5c;
+  --warn-bg:#fdecd6; --warn-ink:#7a4300; --risk-bg:#fbe0db; --risk-ink:#8a1f10;
+  --ok-bg:#dcf1e8; --ok-ink:#0f5139; --chip:#efe7d4;
+  --shadow:0 1px 0 rgba(31,29,51,.04),0 8px 24px rgba(31,29,51,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16141f; --surface:#1f1c2c; --ink:#f1ecdf; --muted:#a49fb3; --line:#322e45;
+    --accent:#ee6a52; --accent-ink:#1a0b07; --gold:#e0b24d; --jade:#4fc79c;
+    --warn-bg:#3a2a12; --warn-ink:#f3c98a; --risk-bg:#40201b; --risk-ink:#f5b1a5;
+    --ok-bg:#15352a; --ok-ink:#9de3c6; --chip:#2a2639;
+    --shadow:0 1px 0 rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16141f; --surface:#1f1c2c; --ink:#f1ecdf; --muted:#a49fb3; --line:#322e45;
+  --accent:#ee6a52; --accent-ink:#1a0b07; --gold:#e0b24d; --jade:#4fc79c;
+  --warn-bg:#3a2a12; --warn-ink:#f3c98a; --risk-bg:#40201b; --risk-ink:#f5b1a5;
+  --ok-bg:#15352a; --ok-ink:#9de3c6; --chip:#2a2639;
+  --shadow:0 1px 0 rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 48px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 8px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--ink);display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+.brand h1{font:700 22px/1.1 Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+.brand small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px}
+.seg button{border:0;background:transparent;color:var(--muted);font:500 13px Inter,sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.hero{padding:20px 0 12px}
+.hero h2{font:700 clamp(26px,5vw,40px)/1.12 Fraunces,Georgia,serif;margin:0 0 10px;letter-spacing:-.02em;max-width:18ch}
+.hero p{margin:0;color:var(--muted);max-width:60ch}
+.input-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-top:16px}
+label.lbl{font-weight:600;font-size:13px;display:block;margin-bottom:8px}
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:18px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",Inter,sans-serif;padding:12px 14px}
+textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font:15px "Noto Sans SC","PingFang SC",Inter,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);font:600 15px Inter,sans-serif;padding:11px 20px;border-radius:12px;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:6px 12px;min-height:32px;font-size:13px;font-weight:500}
+.status{margin-top:16px;font-size:14px;color:var(--muted);min-height:20px}
+.status.err{color:var(--risk-ink);background:var(--risk-bg);padding:10px 14px;border-radius:12px}
+.orig{margin:24px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.orig .tag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.orig q{font:600 22px/1.3 "Noto Serif SC","Songti SC",serif;quotes:"“" "”"}
+.mode{margin-left:auto;font-size:12px;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--muted)}
+.mode.live{background:var(--ok-bg);color:var(--ok-ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);animation:rise .35s ease both}
+.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.card h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:600 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card h3 .n{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px;letter-spacing:0}
+.big{font:500 20px/1.35 Fraunces,Georgia,serif;margin:0}
+.urdu{direction:rtl;text-align:right;font:400 20px/2.1 "Noto Nastaliq Urdu",serif;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:8px 0 0}
+.cmp{display:grid;gap:10px}
+.cmp .box{border-radius:12px;padding:10px 12px;background:var(--chip)}
+.cmp .box b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.cmp .box.intent{background:var(--warn-bg);color:var(--warn-ink)}
+.cmp .box.intent b{color:inherit;opacity:.8}
+.cmp .box.high{background:var(--risk-bg);color:var(--risk-ink)}
+.conf{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}
+.meter{display:flex;gap:4px}
+.meter i{width:26px;height:8px;border-radius:4px;background:var(--line)}
+.meter i.on{background:var(--gold)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tag-r{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--risk-bg);color:var(--risk-ink)}
+.tag-r.soft{background:var(--warn-bg);color:var(--warn-ink)}
+.tag-r.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.ev{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ev li{border-left:3px solid var(--gold);padding:2px 0 2px 12px}
+.ev li p{margin:0;font-size:15px}
+.ev li small{color:var(--muted);font-size:12px}
+.ev a{color:var(--accent);font-weight:500;font-size:13px}
+.banner{font-size:12px;background:var(--chip);color:var(--muted);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+.reply{font:500 20px/1.5 "Noto Sans SC","PingFang SC",Inter,sans-serif;background:var(--chip);border-radius:12px;padding:12px 14px;margin:0}
+.pinyin{color:var(--muted);font-size:13px;margin:8px 0 0}
+.why{margin:12px 0 0;font-size:14px}
+.why b{font-weight:600}
+.copyrow{display:flex;gap:8px;margin-top:12px;align-items:center}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:grid;gap:6px}
+.skeleton{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--chip),var(--line),var(--chip));background-size:200% 100%;animation:sh 1.1s linear infinite;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f6f1e7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-9 9-9s6 8 9 9"/><circle cx="12" cy="8" r="1.6" fill="#c2402a" stroke="none"/><path d="M3 20h18"/></svg>
+      </div>
+      <div><h1>SilkRoad Sense</h1><small>AI Chinese business message assistant</small></div>
+    </div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Translation language">
+        <button type="button" id="lang-en" aria-pressed="true">English</button>
+        <button type="button" id="lang-ur" aria-pressed="false">اردو</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2>What did your supplier <em>really</em> mean?</h2>
+    <p>Paste a Chinese business message. Get a translation, the likely intent behind the words, what other traders say, and a polite reply you can send.</p>
+  </section>
+
+  <section class="input-card" aria-label="Message input">
+    <label class="lbl" for="msg">Chinese message (e.g. from WeChat)</label>
+    <textarea id="msg" lang="zh-CN" placeholder="粘贴中文消息… / Paste a Chinese message…" maxlength="1000"></textarea>
+    <div class="row">
+      <div class="chips" id="examples" role="group" aria-label="Example messages"></div>
+      <button class="btn" id="go" type="button">Analyze message</button>
+    </div>
+    <p class="hint">Do not paste contracts or personal data. Nothing you paste is stored. This tool gives communication guidance only, not legal or financial advice.</p>
+  </section>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <section id="out" hidden aria-label="Results">
+    <div class="orig"><span class="tag">Message</span><q id="orig" lang="zh-CN"></q><span class="mode" id="mode"></span></div>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <footer>
+    <div>Built for Zhihu Hackathon S3 · AI × Going Global. Evidence is meant to link back to Zhihu community answers; always check the original source before acting.</div>
+    <div>Risk tags such as “Payment risk” are cautions to verify, not accusations.</div>
+  </footer>
+</div>
+
+<script>
+/* ---------- Pre-cooked demo examples (reliable offline demo) ---------- */
+const SQ = q => 'https://www.zhihu.com/search?type=content&q=' + encodeURIComponent(q);
+const DEMOS = [
+ {
+  text:'我们再考虑一下',
+  translation_en:'We will think about it a bit more.',
+  translation_ur:'ہم اس پر تھوڑا اور غور کر لیتے ہیں۔',
+  literal:'“We’ll think it over some more.”',
+  intent:'Probably a polite, indirect “no” or “not now”. Chinese suppliers and buyers often avoid saying no directly to protect the relationship.',
+  intent_ur:'غالباً یہ نرم انداز میں انکار یا “ابھی نہیں” ہے۔ چینی کاروباری لوگ رشتہ بچانے کے لیے سیدھا “نہیں” کم ہی کہتے ہیں۔',
+  confidence:'medium',
+  risk_tags:[['Soft rejection','soft']],
+  evidence_note:'Illustrative themes for the demo (paraphrased). Use the links to read real Zhihu answers.',
+  evidence:[
+   {text:'Many answers describe “我再考虑一下” as a face-saving way to decline without a direct refusal.', query:'客户说再考虑一下 是什么意思'},
+   {text:'Common advice: do not keep chasing. Follow up once with new value (price, sample, terms), then move on if there is no reply.', query:'客户说考虑一下 怎么跟进'}
+  ],
+  suggested_reply:'好的，感谢您的回复。如果方便的话，我下周再与您联系。',
+  reply_pinyin:'Hǎo de, gǎnxiè nín de huífù. Rúguǒ fāngbiàn de huà, wǒ xià zhōu zài yǔ nín liánxì.',
+  reply_en:'Okay, thank you for your reply. If convenient, I will contact you again next week.',
+  reply_reason:'Keeps the tone warm and gives them a way out. One scheduled follow-up avoids pressure while keeping the door open.'
+ },
+ {
+  text:'请先付款，再寄样品',
+  translation_en:'Please pay first, then we will send the sample.',
+  translation_ur:'براہِ کرم پہلے ادائیگی کریں، پھر ہم نمونہ بھیجیں گے۔',
+  literal:'“Pay first, then we ship the sample.”',
+  intent:'The supplier wants payment before shipping. A sample fee can be normal, but paying an unverified supplier up front is a common risk pattern in cross-border trade.',
+  intent_ur:'سپلائر شپمنٹ سے پہلے ادائیگی چاہتا ہے۔ نمونے کی فیس معمول کی بات ہو سکتی ہے، مگر غیر تصدیق شدہ سپلائر کو پیشگی رقم دینا خطرناک ہے۔',
+  confidence:'medium',
+  risk_tags:[['Payment risk','risk'],['Verify supplier','soft']],
+  evidence_note:'Illustrative themes for the demo (paraphrased). Use the links to read real Zhihu answers.',
+  evidence:[
+   {text:'Traders often suggest checking the business licence, asking for a company (not personal) bank account, and using platform-protected payment where possible.', query:'外贸 先付款再寄样品 如何防骗'},
+   {text:'A small, clearly itemised sample fee with a tracking number is usually seen as reasonable. Large or rushed requests deserve more checking.', query:'外贸 样品费 付款 注意事项'}
+  ],
+  suggested_reply:'可以的。请先提供贵公司的营业执照、对公账户信息和样品费用明细。付款后，请同步提供快递单号。如果可以，我们也希望通过平台担保交易付款。',
+  reply_pinyin:'Kěyǐ de. Qǐng xiān tígōng guì gōngsī de yíngyè zhízhào, duìgōng zhànghù xìnxī hé yàngpǐn fèiyòng míngxì. Fùkuǎn hòu, qǐng tóngbù tígōng kuàidì dānhào. Rúguǒ kěyǐ, wǒmen yě xīwàng tōngguò píngtái dānbǎo jiāoyì fùkuǎn.',
+  reply_en:'Sure. Please first send your business licence, company bank account details and a breakdown of the sample fee. After payment, please share the courier tracking number. If possible, we would also prefer to pay through a platform-protected order.',
+  reply_reason:'Agrees to the request (so you do not offend) but asks for verifiable details and a protected payment route. A real supplier can answer these easily.'
+ },
+ {
+  text:'价格好商量',
+  translation_en:'The price is negotiable.',
+  translation_ur:'قیمت پر بات ہو سکتی ہے۔',
+  literal:'“The price can be discussed easily.”',
+  intent:'They are open to bargaining, but this is not a discount offer. They usually want you to name a quantity and a target price first.',
+  intent_ur:'وہ بات چیت کے لیے تیار ہیں، مگر یہ رعایت کی پیشکش نہیں۔ عموماً وہ چاہتے ہیں کہ آپ پہلے مقدار اور ہدفی قیمت بتائیں۔',
+  confidence:'medium',
+  risk_tags:[['No firm price','soft']],
+  evidence_note:'Illustrative themes for the demo (paraphrased). Use the links to read real Zhihu answers.',
+  evidence:[
+   {text:'Answers commonly say “好商量” invites a concrete counter-offer. Without quantity and target price, it often goes nowhere.', query:'价格好商量 是什么意思 外贸'},
+   {text:'Suggested practice: tie the lower price to order quantity, payment terms or a repeat order, and get the final price in writing.', query:'外贸 砍价 技巧 数量 付款方式'}
+  ],
+  suggested_reply:'谢谢！我们计划订购[数量]件，如果单价可以做到[目标价]，我们可以尽快确认订单。请问这个价格可以吗？',
+  reply_pinyin:'Xièxie! Wǒmen jìhuà dìnggòu [shùliàng] jiàn, rúguǒ dānjià kěyǐ zuòdào [mùbiāo jià], wǒmen kěyǐ jǐnkuài quèrèn dìngdān. Qǐngwèn zhège jiàgé kěyǐ ma?',
+  reply_en:'Thank you! We plan to order [quantity] pieces. If the unit price can be [target price], we can confirm the order soon. Is this price possible?',
+  reply_reason:'Gives a concrete quantity and price, which turns a vague opening into a real negotiation. Fill in the brackets before sending.'
+ },
+ {
+  text:'这个可能有点困难',
+  translation_en:'This might be a bit difficult.',
+  translation_ur:'یہ شاید تھوڑا مشکل ہو۔',
+  literal:'“This may be somewhat difficult.”',
+  intent:'Most likely they cannot or do not want to do it under the current terms. “Difficult” is often a softened “no”.',
+  intent_ur:'غالباً موجودہ شرائط پر وہ یہ کام نہیں کر سکتے یا نہیں کرنا چاہتے۔ “مشکل” اکثر نرم انکار ہوتا ہے۔',
+  confidence:'high',
+  risk_tags:[['Likely refusal','soft']],
+  evidence_note:'Illustrative themes for the demo (paraphrased). Use the links to read real Zhihu answers.',
+  evidence:[
+   {text:'Replies like “有点困难” are usually read as a refusal. A useful next step is to ask what exactly is hard and offer to adjust one condition.', query:'对方说有点困难 是拒绝吗'}
+  ],
+  suggested_reply:'理解，谢谢您的坦诚。请问主要是哪方面比较困难？如果我们调整一下数量或交货时间，是否有可能实现？',
+  reply_pinyin:'Lǐjiě, xièxie nín de tǎnchéng. Qǐngwèn zhǔyào shì nǎ fāngmiàn bǐjiào kùnnán? Rúguǒ wǒmen tiáozhěng yíxià shùliàng huò jiāohuò shíjiān, shìfǒu yǒu kěnéng shíxiàn?',
+  reply_en:'Understood, thank you for being frank. What exactly is the main difficulty? If we adjust the quantity or delivery time, would it be possible?',
+  reply_reason:'Accepts the “no” gracefully, then asks for the real obstacle. This often reveals whether there is any room to negotiate.'
+ },
+ {
+  text:'交期我们尽量安排',
+  translation_en:'We will try our best to arrange the delivery date.',
+  translation_ur:'ڈیلیوری کی تاریخ کے لیے ہم پوری کوشش کریں گے۔',
+  literal:'“We will try to arrange the delivery time.”',
+  intent:'This is not a firm commitment. “尽量” means “as far as possible”, so the date can slip without them breaking a promise.',
+  intent_ur:'یہ پکا وعدہ نہیں۔ “尽量” کا مطلب “حتی الامکان” ہے، یعنی تاریخ آگے بھی جا سکتی ہے۔',
+  confidence:'high',
+  risk_tags:[['Delivery risk','risk']],
+  evidence_note:'Illustrative themes for the demo (paraphrased). Use the links to read real Zhihu answers.',
+  evidence:[
+   {text:'Experienced buyers recommend writing the latest delivery date and the penalty or remedy for delay into the contract or order confirmation.', query:'外贸 交期 尽量 合同 延期 条款'}
+  ],
+  suggested_reply:'谢谢。为了安排我们的销售计划，请您书面确认最晚交货日期，并说明如果延期会如何处理。',
+  reply_pinyin:'Xièxie. Wèile ānpái wǒmen de xiāoshòu jìhuà, qǐng nín shūmiàn quèrèn zuìwǎn jiāohuò rìqī, bìng shuōmíng rúguǒ yánqī huì rúhé chǔlǐ.',
+  reply_en:'Thank you. To plan our sales schedule, please confirm the latest delivery date in writing and explain how a delay would be handled.',
+  reply_reason:'Turns a soft promise into a written deadline without sounding accusatory. It explains your reason, which keeps it polite.'
+ }
+];
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const norm = s => s.replace(/[\s，。,.!！?？]/g,'');
+let lang = 'en';
+let last = null;
+
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (k==='class') e.className=v; else if (k==='text') e.textContent=v; else e.setAttribute(k,v);
+  }
+  for (const k of kids) if (k!=null) e.append(k.nodeType?k:document.createTextNode(k));
+  return e;
+}
+function safeUrl(u){ try{ const x=new URL(u); return /^https?:$/.test(x.protocol)?x.href:null; }catch{ return null; } }
+
+/* ---------- render ---------- */
+function render(r, mode){
+  last = {r, mode};
+  $('orig').textContent = r.text;
+  const m = $('mode'); m.textContent = mode==='live' ? 'Live AI' : 'Demo example'; m.className = 'mode' + (mode==='live'?' live':'');
+  const ur = lang==='ur';
+  const cards = $('cards'); cards.replaceChildren();
+
+  // 1 Translation
+  const c1 = h('article',{class:'card'}, h('h3',{}, h('span',{class:'n',text:'1'}),'Translation'));
+  c1.append(h('p',{class:'big',text:r.translation_en}));
+  if (r.translation_ur) c1.append(h('p',{class:'urdu',lang:'ur',text:r.translation_ur}));
+  else if (ur) c1.append(h('p',{class:'sub',text:'Urdu translation not available for this message.'}));
+  // show the preferred language first
+  if (ur && r.translation_ur) c1.insertBefore(c1.querySelector('.urdu'), c1.querySelector('.big'));
+  cards.append(c1);
+
+  // 2 Hidden meaning
+  const lvl = {low:1,medium:2,med:2,high:3}[String(r.confidence).toLowerCase()] || 1;
+  const c2 = h('article',{class:'card'}, h('h3',{}, h('span',{class:'n',text:'2'}),'Hidden meaning'));
+  const cmp = h('div',{class:'cmp'},
+    h('div',{class:'box'}, h('b',{text:'Literal'}), r.literal),
+    h('div',{class:'box intent'}, h('b',{text:'Probable intent'}), (ur && r.intent_ur) ? h('span',{lang:'ur',dir:'rtl',style:'display:block;text-align:right;font-family:"Noto Nastaliq Urdu",serif;line-height:2'},r.intent_ur) : r.intent)
+  );
+  c2.append(cmp);
+  const meter = h('div',{class:'meter','aria-hidden':'true'}, ...[1,2,3].map(i=>h('i',{class:i<=lvl?'on':''})));
+  c2.append(h('div',{class:'conf'}, h('span',{text:'Confidence'}), meter, h('b',{text:String(r.confidence).replace(/^med$/i,'medium')})));
+  if (r.risk_tags && r.risk_tags.length){
+    c2.append(h('div',{class:'tags'}, ...r.risk_tags.map(t=>{
+      const [label,kind] = Array.isArray(t)?t:[t,'soft'];
+      return h('span',{class:'tag-r '+(kind==='risk'?'':kind==='ok'?'ok':'soft'),text:label});
+    })));
+  }
+  cards.append(c2);
+
+  // 3 Evidence
+  const c3 = h('article',{class:'card'}, h('h3',{}, h('span',{class:'n',text:'3'}),'What other traders say'));
+  if (r.evidence_note) c3.append(h('p',{class:'banner',text:r.evidence_note}));
+  const ul = h('ul',{class:'ev'});
+  (r.evidence||[]).forEach(e=>{
+    const li = h('li',{}, h('p',{text:e.text}));
+    if (e.source) li.append(h('small',{text:e.source}));
+    const href = safeUrl(e.url) || (e.query ? SQ(e.query) : null);
+    if (href) li.append(h('div',{}, h('a',{href,target:'_blank',rel:'noopener noreferrer',text: e.url ? 'Open on Zhihu →' : 'Search Zhihu: “'+e.query+'” →'})));
+    ul.append(li);
+  });
+  if (!ul.children.length) ul.append(h('li',{}, h('p',{text:'Zhihu data unavailable right now. The analysis above still works.'})));
+  c3.append(ul);
+  cards.append(c3);
+
+  // 4 Reply
+  const c4 = h('article',{class:'card'}, h('h3',{}, h('span',{class:'n',text:'4'}),'Suggested reply'));
+  c4.append(h('p',{class:'reply',lang:'zh-CN',text:r.suggested_reply}));
+  if (r.reply_pinyin) c4.append(h('p',{class:'pinyin',text:r.reply_pinyin}));
+  if (r.reply_en) c4.append(h('p',{class:'sub',text:'In English: '+r.reply_en}));
+  c4.append(h('p',{class:'why'}, h('b',{text:'Why: '}), r.reply_reason||''));
+  const copy = h('button',{class:'btn ghost',type:'button',text:'Copy Chinese reply'});
+  copy.onclick = async()=>{ try{ await navigator.clipboard.writeText(r.suggested_reply); copy.textContent='Copied ✓'; }catch{ copy.textContent='Select and copy manually'; } setTimeout(()=>copy.textContent='Copy Chinese reply',1800); };
+  c4.append(h('div',{class:'copyrow'},copy));
+  cards.append(c4);
+
+  $('out').hidden = false;
+}
+
+function setStatus(msg, err){ const s=$('status'); s.textContent=msg||''; s.className='status'+(err?' err':''); }
+function skeleton(){
+  $('out').hidden = false; $('orig').textContent=$('msg').value.trim(); $('mode').textContent='Analyzing…'; $('mode').className='mode';
+  const c=$('cards'); c.replaceChildren();
+  for(let i=0;i<4;i++){ c.append(h('article',{class:'card'}, h('div',{class:'skeleton',style:'width:40%'}),h('div',{class:'skeleton'}),h('div',{class:'skeleton',style:'width:80%'}))); }
+}
+
+/* ---------- analyze ---------- */
+async function analyze(){
+  const text = $('msg').value.trim();
+  if (!text){ setStatus('Paste a Chinese message first, or tap an example.', true); return; }
+  if (!/[一-鿿]/.test(text)){ setStatus('That does not look like Chinese. Please paste a Chinese message.', true); return; }
+  setStatus('');
+  const demo = DEMOS.find(d => norm(d.text) === norm(text));
+  const btn = $('go'); btn.disabled = true;
+  try{
+    // Try the live backend first; fall back to the pre-cooked demo for known examples.
+    skeleton();
+    let live = null;
+    try{
+      const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 45000);
+      const res = await fetch('/api/analyze',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text}),signal:ctl.signal});
+      clearTimeout(t);
+      if (res.ok){ live = await res.json(); }
+    }catch(_){ /* backend not reachable */ }
+    if (live && live.translation_en){ render({text,...live}, 'live'); return; }
+    if (demo){ render(demo, 'demo'); return; }
+    $('out').hidden = true;
+    setStatus('Live analysis is not connected in this build. Tap one of the example messages to see the full result.', true);
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- wire up ---------- */
+const ex = $('examples');
+DEMOS.forEach(d=>{ const b=h('button',{class:'chip',type:'button',lang:'zh-CN',text:d.text}); b.onclick=()=>{ $('msg').value=d.text; analyze(); }; ex.append(b); });
+$('go').onclick = analyze;
+$('msg').addEventListener('keydown', e=>{ if ((e.metaKey||e.ctrlKey) && e.key==='Enter') analyze(); });
+function setLang(l){ lang=l; $('lang-en').setAttribute('aria-pressed',l==='en'); $('lang-ur').setAttribute('aria-pressed',l==='ur'); if(last) render(last.r,last.mode); }
+$('lang-en').onclick=()=>setLang('en'); $('lang-ur').onclick=()=>setLang('ur');
+</script>
+</body>
+</html>
